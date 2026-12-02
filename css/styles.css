@@ -1,0 +1,496 @@
+/* =============================================================================
+ * FitQuest — styles.css
+ * -----------------------------------------------------------------------------
+ * Dark "fantasy RPG" theme with gold accents. Mobile-first: the app is meant
+ * to be used on a phone at the gym, so tap targets are large.
+ *
+ * Sections:
+ *   1. Theme variables      5. Stats
+ *   2. Base / layout        6. Quest checklist
+ *   3. Shared components    7. Settings, modal, toasts, floating XP
+ *   4. Character card       8. Level-up overlay
+ * ========================================================================== */
+
+/* 1. Theme variables — change colours here ---------------------------------- */
+:root {
+  --bg: #0f0d14;
+  --bg-card: #1b1724;
+  --bg-raised: #252033;
+  --border: #3a3150;
+  --text: #ece7f5;
+  --text-muted: #a69cba;
+  --gold: #f5c542;
+  --gold-dark: #b8860b;
+  --xp: #8e5cf7;
+  --xp-light: #c19bff;
+  --success: #3ddc84;
+  --danger: #ff5c6c;
+  --fire: #ff8a3d;
+  --radius: 14px;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+/* 2. Base / layout ----------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: radial-gradient(ellipse at top, #2a1f40 0%, var(--bg) 60%) fixed;
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+  display: grid;
+  gap: 16px;
+}
+
+/* env(safe-area-inset-*) keeps content clear of the phone notch / home bar
+   when the app runs full-screen from the home screen. */
+.app-header { text-align: center; padding: calc(24px + env(safe-area-inset-top, 0px)) 16px 8px; }.app-header__logo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(245, 197, 66, 0.35);
+  letter-spacing: 1px;
+}
+.app-header__tag { margin: 4px 0 0; color: var(--text-muted); }
+
+.app-footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  padding: 0 16px calc(32px + env(safe-area-inset-bottom, 0px));
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--gold);
+}
+
+.muted { color: var(--text-muted); font-size: 0.9rem; margin: 0; }
+
+/* Icons: either an emoji <span> or an <img> (see FQ.Utils.icon). Image icons
+   scale with the surrounding text, so a PNG/SVG drops in where an emoji was. */
+.icon { display: inline-block; line-height: 1; }
+.icon--img { width: 1.25em; height: 1.25em; object-fit: contain; vertical-align: -0.2em; }
+.section-title__icon { margin-right: 0.35em; }
+.toast__icon { margin-right: 0.4em; }
+
+/* Visible keyboard focus everywhere */
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* 3. Shared components ------------------------------------------------------- */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 18px;
+  background: var(--bg-raised);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.1s, filter 0.15s;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.2); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn--gold {
+  background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+  color: #1a1200;
+  border-color: var(--gold);
+}
+.btn--ghost { background: transparent; }
+.btn--danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+.btn--small { padding: 6px 12px; font-size: 0.85rem; }
+
+.bar {
+  height: 12px;
+  background: #0c0a10;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar__fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.bar--xp .bar__fill    { background: linear-gradient(90deg, var(--xp), var(--xp-light)); box-shadow: 0 0 10px var(--xp); }
+.bar--stat             { height: 8px; }
+.bar--stat .bar__fill  { background: linear-gradient(90deg, var(--gold-dark), var(--gold)); }
+.bar--quest .bar__fill { background: linear-gradient(90deg, #1f9e5a, var(--success)); }
+
+.chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.chip--fire { border-color: var(--fire); color: var(--fire); }
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: rgba(142, 92, 247, 0.2);
+  color: var(--xp-light);
+  vertical-align: middle;
+}
+
+.input {
+  font: inherit;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #0c0a10;
+  color: var(--text);
+}
+
+.field { display: grid; gap: 4px; }
+.field__label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.field--inline { display: flex; align-items: center; gap: 8px; }
+
+/* 4. Character card ---------------------------------------------------------- */
+.character { display: flex; gap: 16px; align-items: center; }
+
+.character__crest {
+  flex: 0 0 auto;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: radial-gradient(circle, #3b2a10, #1a1206);
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 16px rgba(245, 197, 66, 0.4);
+}
+.character__crest-label { font-size: 0.65rem; color: var(--gold); letter-spacing: 2px; }
+.character__crest-level { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; line-height: 1; color: var(--gold); }
+
+.character__info { flex: 1; min-width: 0; }
+.character__name { margin: 0; font-family: var(--font-display); font-size: 1.4rem; }
+.character__title { margin: 0 0 8px; color: var(--gold); font-size: 0.95rem; }
+.character__xp { margin: 4px 0 0; font-size: 0.85rem; color: var(--xp-light); }
+.character__meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* 5. Stats ------------------------------------------------------------------- */
+.stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+.stat { background: var(--bg-raised); border-radius: 10px; padding: 10px 12px; }
+.stat__head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.stat__name { flex: 1; font-weight: 600; }
+.stat__rank { color: var(--gold); font-size: 0.85rem; font-weight: 700; }
+
+/* 6. Quest checklist --------------------------------------------------------- */
+.quest-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.quest-header__count { color: var(--success); font-weight: 700; white-space: nowrap; }
+.quest-hint { color: var(--text-muted); font-size: 0.9rem; margin: 10px 0; }
+
+.quest-complete {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--success);
+  background: rgba(61, 220, 132, 0.1);
+}
+
+.quest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+
+.quest-item {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--xp);
+  border-radius: 12px;
+  padding: 12px;
+  transition: opacity 0.3s, border-color 0.3s;
+}
+.quest-item--warmup,
+.quest-item--cooldown { border-left-color: var(--fire); }
+.quest-item.is-done { border-left-color: var(--success); opacity: 0.7; }
+.quest-item.is-done .quest-item__text { text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, 0.35); }
+.quest-item.is-rerolled { animation: reroll-flash 0.6s ease; }
+
+.quest-item__main { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+
+/* Big, satisfying checkbox */
+.quest-item__check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  margin: 2px 0 0;
+  border: 2px solid var(--text-muted);
+  border-radius: 8px;
+  background: #0c0a10;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.quest-item__check::after {
+  content: "✓";
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #06210f;
+  transform: scale(0);
+  transition: transform 0.15s;
+}
+.quest-item__check:checked { background: var(--success); border-color: var(--success); transform: scale(1.05); }
+.quest-item__check:checked::after { transform: scale(1); }
+
+.quest-item__body { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.quest-item__title { font-weight: 700; }
+.quest-item__text { color: var(--text); font-size: 0.95rem; }
+.quest-item__xp { flex: 0 0 auto; color: var(--xp-light); font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
+
+.quest-item__actions { display: flex; gap: 8px; margin: 8px 0 0 42px; }
+.quest-item__tips { margin: 8px 0 0 42px; font-size: 0.9rem; }
+.quest-item__tips[hidden] { display: none; }
+.quest-item__image {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  margin: 0 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #0c0a10;
+}
+.quest-item__cues { margin: 0 0 6px; padding-left: 18px; color: var(--text-muted); }
+.quest-item__caution { margin: 0; color: var(--fire); }
+
+.quest-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 520px) {
+  .quest-controls { grid-template-columns: 1fr; }
+  .quest-item__actions, .quest-item__tips { margin-left: 0; }
+  /* Pin the XP badge to the corner so the prompt text gets the full width. */
+  .quest-item { position: relative; }
+  .quest-item__xp { position: absolute; top: 12px; right: 12px; }
+  .quest-item__title { padding-right: 56px; }
+}
+
+@keyframes reroll-flash {
+  0%   { transform: rotateX(90deg); background: var(--xp); }
+  100% { transform: rotateX(0); }
+}
+
+/* 7. Settings, modal, toasts, floating XP ------------------------------------ */
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  margin-bottom: 12px;
+}
+.panel summary { cursor: pointer; font-weight: 600; }
+.settings { display: grid; gap: 12px; margin-top: 12px; max-width: 360px; }
+.safety-list { padding-left: 20px; color: var(--text-muted); }
+.safety-list li { margin-bottom: 6px; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(5, 3, 10, 0.85);
+}
+.modal__card {
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.modal__card h2 { margin-top: 0; color: var(--gold); font-family: var(--font-display); }
+
+.toasts {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: grid;
+  gap: 8px;
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+.toast {
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  text-align: center;
+  font-weight: 600;
+  animation: toast-in 0.3s ease;
+  transition: opacity 0.4s, transform 0.4s;
+}
+.toast--stat  { border-color: var(--gold); color: var(--gold); }
+.toast--quest { border-color: var(--success); color: var(--success); }
+.toast--leaving { opacity: 0; transform: translateY(10px); }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.xp-float {
+  position: absolute;
+  z-index: 45;
+  transform: translateX(-50%);
+  font-weight: 900;
+  font-size: 1.2rem;
+  color: var(--xp-light);
+  text-shadow: 0 0 8px var(--xp), 0 2px 2px #000;
+  pointer-events: none;
+  animation: xp-float 1.2s ease-out forwards;
+}
+.xp-float--negative { color: var(--danger); text-shadow: 0 2px 2px #000; }
+
+@keyframes xp-float {
+  0%   { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+  15%  { opacity: 1; transform: translate(-50%, -10px) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -70px) scale(1); }
+}
+
+/* 8. Level-up overlay -------------------------------------------------------- */
+.levelup {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at center, rgba(60, 40, 5, 0.9), rgba(5, 3, 10, 0.95) 70%);
+  animation: fade-in 0.3s ease;
+}
+.levelup--leaving { animation: fade-out 0.3s ease forwards; }
+
+/* Rotating golden light rays behind the text */
+.levelup__rays {
+  position: absolute;
+  width: 160vmax;
+  height: 160vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(245, 197, 66, 0.18) 0deg 8deg,
+    transparent 8deg 20deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 55%);
+  mask-image: radial-gradient(circle, #000 10%, transparent 55%);
+  animation: spin 18s linear infinite;
+}
+
+.levelup__content {
+  position: relative;
+  text-align: center;
+  padding: 24px;
+  max-width: 480px;
+  animation: pop-in 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.levelup__burst {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  font-weight: 700;
+  color: #1a1200;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, var(--gold) 45%, var(--gold-dark));
+  box-shadow: 0 0 40px var(--gold), 0 0 90px rgba(245, 197, 66, 0.5);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.levelup__heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 9vw, 4rem);
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(245, 197, 66, 0.9), 0 0 40px rgba(245, 197, 66, 0.6), 0 3px 0 #6b4a00;
+}
+.levelup__sub { margin: 4px 0 12px; font-size: 1.2rem; color: #fff6d6; }
+.levelup__title { margin: 0 0 12px; color: var(--xp-light); font-weight: 700; font-size: 1.05rem; }
+.levelup__lines { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 6px; }
+.levelup__line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text);
+  animation: fade-in 0.5s ease both;
+  animation-delay: 0.4s;
+}
+.levelup__icon { font-size: 1.2rem; }
+.levelup__continue { margin-top: 8px; min-width: 160px; }
+
+@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes pulse   { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes pop-in  {
+  0%   { opacity: 0; transform: scale(0.4); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Respect players who turn off motion in their OS settings. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

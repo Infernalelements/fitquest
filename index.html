@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="FitQuest: a gamified weight-lifting checklist that keeps workouts fun.">
+  <title>FitQuest</title>
+
+  <!-- Installable app ("Add to Home Screen") — see manifest.webmanifest -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f0d14">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <!-- iPhone/iPad home-screen support -->
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FitQuest">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!--
+    FitQuest page skeleton.
+    Each <section> is an empty container that js/ui/render.js fills in.
+    To add a new section: add a container here + a render function in render.js.
+  -->
+  <header class="app-header">
+    <h1 class="app-header__logo">⚔️ FitQuest</h1>
+    <p class="app-header__tag">Lift. Check it off. Level up.</p>
+  </header>
+
+  <main class="app">
+    <section id="character" class="card" aria-label="Your character"></section>
+    <section id="quest" class="card" aria-label="Today's quest checklist"></section>
+    <section id="stats" class="card" aria-label="Your stats"></section>
+    <section id="settings" aria-label="Settings and safety"></section>
+  </main>
+
+  <footer class="app-footer">
+    <p>FitQuest offers general fitness suggestions, not medical advice. Stop if anything hurts.</p>
+  </footer>
+
+  <!-- Toast messages are added here by js/ui/celebrate.js -->
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!--
+    SCRIPT LOAD ORDER MATTERS. Each file adds to the global `FQ` object and
+    may use what earlier files added.
+      1. config  ->  2. data  ->  3. core (utils first)  ->  4. ui  ->  5. app
+  -->
+  <script src="js/config.js"></script>
+  <script src="js/data/exercises.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/progression.js"></script>
+  <script src="js/core/questGenerator.js"></script>
+  <script src="js/core/game.js"></script>
+  <script src="js/ui/sound.js"></script>
+  <script src="js/ui/celebrate.js"></script>
+  <script src="js/ui/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
